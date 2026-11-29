@@ -1,0 +1,31 @@
+- title: "00. 概览与版本档案"
+  url: "/"
+  match: "index.html"
+
+- title: "01. 专属标注与元数据"
+  url: "/01-annotations/"
+  match: "01-annotations/index.html"
+
+- title: "02. 流程图与时序图"
+  url: "/02-diagrams/"
+  match: "02-diagrams/index.html"
+
+- title: "03. 数学公式排版"
+  url: "/03-math/"
+  match: "03-math/index.html"
+
+- title: "04. 目录结构与路由取舍"
+  url: "/04-directory/"
+  match: "04-directory/index.html"
+  group_title: "嵌套子目录 (nested)"
+  children:
+    - title: "嵌套子页 A：排序前缀与 URL 纯净度权衡"
+      url: "/04-directory/nested/01-order-and-url/"
+      match: "04-directory/nested/01-order-and-url/index.html"
+    - title: "嵌套子页 B：多级子目录与侧边栏同步机制"
+      url: "/04-directory/nested/02-sidebar-sync/"
+      match: "04-directory/nested/02-sidebar-sync/index.html"
+
+- title: "05. 高阶代码块与语法高亮"
+  url: "/05-code-blocks/"
+  match: "05-code-blocks/index.html"

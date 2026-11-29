@@ -1,0 +1,28 @@
+destination: "_site"
+
+site:
+  title: "Cobalt.rs Benchmark"
+  description: "Rust 静态网站生成器先驱 Cobalt v0.20.4 (Liquid 0.26.9 + pulldown-cmark 0.12.2 + Syntect 5.2.0) 多维度基准实测子站"
+  base_url: "https://page.2401.xyz/cobalt"
+  data:
+    base_path: "/cobalt"
+    version: "0.20.4"
+    portal: "https://page.2401.xyz/"
+    repo: "https://github.com/page2401/cobalt"
+
+default:
+  layout: "default.liquid"
+
+pages:
+  default:
+    permalink: "/{{parent}}/{{name}}/index.html"
+
+syntax_highlight:
+  theme: "InspiredGitHub"
+  enabled: true
+
+ignore:
+  - "README.md"
+  - "ssg-lock.json"
+  - "scripts/**"
+  - "cobalt"

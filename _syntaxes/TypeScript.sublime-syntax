@@ -1,0 +1,37 @@
+%YAML 1.2
+---
+name: TypeScript
+file_extensions:
+  - ts
+  - tsx
+  - mts
+  - cts
+scope: source.ts
+contexts:
+  main:
+    - match: "//.*$"
+      scope: comment.line.double-slash.ts
+    - match: "/\\*"
+      scope: punctuation.definition.comment.ts
+      push:
+        - meta_scope: comment.block.ts
+        - match: "\\*/"
+          pop: true
+    - match: "\\b(export|import|from|as|interface|type|enum|namespace|class|extends|implements|function|return|const|let|var|if|else|for|while|switch|case|default|break|continue|new|typeof|keyof|readonly|async|await|try|catch|finally|throw)\\b"
+      scope: keyword.control.ts
+    - match: "\\b(string|number|boolean|void|null|undefined|any|unknown|never|object|Record|Promise|Array|RouteContext)\\b"
+      scope: storage.type.ts
+    - match: "\\b(true|false)\\b"
+      scope: constant.language.boolean.ts
+    - match: "\\b[0-9]+(\\.[0-9]+)?\\b"
+      scope: constant.numeric.ts
+    - match: "\\b([a-zA-Z_$][a-zA-Z0-9_$]*)(?=\\s*\\()"
+      scope: entity.name.function.ts
+    - match: "'([^'\\\\]|\\\\.)*'"
+      scope: string.quoted.single.ts
+    - match: "\"([^\"\\\\]|\\\\.)*\""
+      scope: string.quoted.double.ts
+    - match: "`([^`\\\\]|\\\\.)*`"
+      scope: string.quoted.other.template.ts
+    - match: "/(\\\\/|[^/\\n*])(\\\\/|[^/\\n])*/[gimsuy]+"
+      scope: string.regexp.ts

@@ -1,0 +1,31 @@
+- location: "/"
+  title: "00. 概览与版本档案 (Cobalt.rs v0.20)"
+  text: "Cobalt.rs v0.20.4 Rust 单体二进制静态网站生成器基准实测子站，内置 liquid-rust 0.26.9 严格 Liquid 模板引擎、pulldown-cmark 0.12.2 与 Syntect 5.2.0 InspiredGitHub 语法高亮，本地托管 katex 0.19.1 数学公式与 mermaid 12.3.0 流程图，严格满足 strictZeroCdn 与 .nojekyll 孤儿分支部署规范，直接对比同属 Rust 阵营的 Zola (Tera + config.toml) 与 Ruby 鼻祖 Jekyll。"
+
+- location: "/01-annotations/"
+  title: "01. 专属标注与元数据"
+  text: "测试 Cobalt v0.20 的 serde deny_unknown_fields 严格 YAML Frontmatter 校验（自定义字段必须收敛至 data 命名空间，关闭正文 Liquid 预处理使用 templated: false 而非旧版传闻的 is_liquid: false）、Shopify 标准语法 {% include \"callout.liquid\" type: \"warning\" %} 冒号键值传参、raw/endraw 花括号逃逸、原生 HTML details 折叠块，以及 pulldown-cmark 未开启 ENABLE_GFM 时原始 [!NOTE] [!IMPORTANT] [!CAUTION] 警报退化为普通引用块的真实表现。"
+
+- location: "/02-diagrams/"
+  title: "02. 流程图与时序图"
+  text: "标准 GFM 母版 Mermaid 围栏代码块实测：涵盖含中文子图的 flowchart TD 架构图、含 alt 分支与激活框的 sequenceDiagram 编译管线时序图、以及 stateDiagram-v2 状态机。揭示 Cobalt engarde + Syntect DecoratedParser 吞噬 language-mermaid 类名并回退纯文本样式的机制，配合本地 mermaid 12.3.0 语法头嗅探与深浅色主题实时重绘。"
+
+- location: "/03-math/"
+  title: "03. 数学公式排版"
+  text: "数学公式排版基准实测：通过 templated: false 阻断 liquid-rust 抢占 LaTeX 花括号，测试 pulldown-cmark 0.12.2 反斜杠转义消费边界与本地 katex 0.19.1 + WOFF2 字体零外链渲染，覆盖行内中英文基线对齐、aligned 多行高斯积分推导、bmatrix 雅可比矩阵、cases Huber Loss 分段函数以及 $29/月 与 $99/月 字面量美元符号转义。"
+
+- location: "/04-directory/"
+  title: "04. 目录结构与路由取舍"
+  text: "多级目录结构与 Clean URLs 路由实测：通过 _cobalt.yml 配置 pages.default.permalink 为 /{{parent}}/{{name}}/index.html 实现干净目录路由，对比 Cobalt 平铺源目录 ignore 过滤、Zola content/_index.md 强分支契约与 Jekyll permalink pretty。"
+
+- location: "/04-directory/nested/01-order-and-url/"
+  title: "嵌套子页 A：排序前缀与 URL 纯净度权衡"
+  text: "测试 04-directory/nested/01-order-and-url.md 在 Cobalt Clean URL 规则下输出 _site/04-directory/nested/01-order-and-url/index.html，权衡文件名前导数字排序与线上路由纯净度。"
+
+- location: "/04-directory/nested/02-sidebar-sync/"
+  title: "嵌套子页 B：多级子目录与侧边栏同步机制"
+  text: "测试多级嵌套目录 nested 下新增文档与 _data/nav.yml 数据驱动侧边栏的同步维护成本，防止产生无导航入口的孤岛页。"
+
+- location: "/05-code-blocks/"
+  title: "05. 高阶代码块与语法高亮"
+  text: "05. 高阶代码块与语法高亮：实测 Cobalt Syntect 5.2.0 InspiredGitHub 构建期零运行时高亮、_syntaxes/TypeScript.sublime-syntax 自定义语法包扩展、resolveRoute 与 formatDocRoute 路由工具函数、strictZeroCdn 与 nojekyll 基准配置 JSON 关键行聚焦、mountSubsite 行级 diff 增删红绿着色、katex 与 mermaid 引擎配置、以及 Node.js / Deno 2 / Python / Ruby 四语言运行时切换代码组（代码块与数学公式综合检索锚点）。"

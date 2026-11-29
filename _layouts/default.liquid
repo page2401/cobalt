@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-base-path="{{ site.data.base_path }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% if page.permalink == "index.html" %}{{ site.title }}{% else %}{{ page.title }} · {{ site.title }}{% endif %}</title>
+    {% if page.description %}
+    <meta name="description" content="{{ page.description }}" />
+    {% endif %}
+    <link rel="stylesheet" href="{{ site.data.base_path }}/assets/vendor/katex.min.css" />
+    <link rel="stylesheet" href="{{ site.data.base_path }}/assets/css/style.css" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('cobalt-benchmark-theme');
+          var attr = document.documentElement.getAttribute('data-theme');
+          if (attr === 'dark' || saved === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="{{ site.data.base_path }}/">
+        <span>{{ site.title }}</span>
+        <span class="version-pill">v{{ site.data.version }} · Rust + Liquid</span>
+        <span class="engine-pill">pulldown-cmark + Syntect</span>
+      </a>
+      <div class="topbar-actions">
+        <div class="search-wrap" id="cobalt-search-wrap">
+          <input
+            type="search"
+            id="cobalt-search-input"
+            class="search-input"
+            placeholder="站内检索 (中文 / 代码符号 · /)"
+            autocomplete="off"
+            aria-label="全文检索"
+          />
+          <div class="search-dropdown" id="cobalt-search-results" hidden></div>
+        </div>
+        <a href="{{ site.data.portal }}" target="_top">对比总站</a>
+        <a href="{{ site.data.repo }}" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" id="cobalt-theme-toggle" type="button">切换深浅色</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar" aria-label="基准测试章节导航">
+        <div class="nav-group-label">基准章节 (_data/nav.yml)</div>
+        <ul class="nav-list">
+          {% for item in site.data.nav %}
+          <li>
+            <a class="nav-link{% if page.permalink == item.match %} active{% endif %}" href="{{ site.data.base_path }}{{ item.url }}">
+              {{ item.title }}
+            </a>
+            {% if item.children %}
+            <div class="nav-subgroup">
+              {% if item.group_title %}
+              <div class="nav-subgroup-label">{{ item.group_title }}</div>
+              {% endif %}
+              <ul class="nav-sublist">
+                {% for child in item.children %}
+                <li>
+                  <a class="nav-link{% if page.permalink == child.match %} active{% endif %}" href="{{ site.data.base_path }}{{ child.url }}">
+                    {{ child.title }}
+                  </a>
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </aside>
+
+      <main class="main-content" id="cobalt-prose">
+        {% assign is_templated_off = false %}{% for kv in page.data %}{% if kv[0] == "templated_off" and kv[1] %}{% assign is_templated_off = true %}{% endif %}{% endfor %}
+        <div class="meta-banner">
+          <span>Layout: <strong>_layouts/default.liquid</strong></span>
+          <span>·</span>
+          <span>Pipeline: <strong>{% if is_templated_off %}templated: false → {% else %}liquid-rust 0.26.9 → {% endif %}pulldown-cmark 0.12.2 + Syntect 5.2.0</strong></span>
+        </div>
+        {{ page.content }}
+      </main>
+
+      <aside class="toc-aside" id="cobalt-toc-aside">
+        <div class="toc-title">本页目录</div>
+        <ul class="toc-list" id="cobalt-toc-list"></ul>
+      </aside>
+    </div>
+
+    <script src="{{ site.data.base_path }}/assets/vendor/katex.min.js"></script>
+    <script src="{{ site.data.base_path }}/assets/vendor/auto-render.min.js"></script>
+    <script src="{{ site.data.base_path }}/assets/vendor/mermaid.min.js"></script>
+    <script src="{{ site.data.base_path }}/assets/js/site.js"></script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+---
+permalink: "/search_index.json"
+layout: "raw.liquid"
+---
+{
+  "config": {
+    "lang": ["zh", "en"],
+    "separator": "[\\s\\-]+"
+  },
+  "engine": "Cobalt Liquid Static Search Index (_data/search.yml -> search_index.liquid)",
+  "docs": [
+{% for doc in site.data.search %}    {
+      "location": "{{ doc.location }}",
+      "title": "{{ doc.title | replace: '\', '\\' | replace: '"', '\"' }}",
+      "text": "{{ doc.text | strip_newlines | replace: '\', '\\' | replace: '"', '\"' }}"
+    }{% unless forloop.last %},{% endunless %}
+{% endfor %}  ]
+}

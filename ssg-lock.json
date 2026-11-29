@@ -1,0 +1,10 @@
+{
+  "packages": {
+    "cobalt": "0.20.4",
+    "pulldown-cmark": "0.12.2",
+    "liquid": "0.26.9",
+    "syntect": "5.2.0",
+    "katex": "0.19.1",
+    "mermaid": "12.3.0"
+  }
+}

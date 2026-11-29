@@ -1,0 +1,44 @@
+name: Deploy Cobalt 0.20 to page branch
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-cobalt
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+
+      - name: Install Cobalt v0.20.4 binary
+        run: |
+          mkdir -p /tmp/cobalt-bin
+          curl -fsSL https://github.com/cobalt-org/cobalt.rs/releases/download/v0.20.4/cobalt-v0.20.4-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C /tmp/cobalt-bin
+          install -m 0755 "$(find /tmp/cobalt-bin -name cobalt -type f | head -n 1)" /usr/local/bin/cobalt
+          ln -sf /usr/local/bin/cobalt ./cobalt
+          ./cobalt --version
+
+      - name: Build Cobalt static site
+        run: |
+          ./cobalt build
+          rm -f ./cobalt
+          touch _site/.nojekyll
+
+      - name: Publish static output to orphan page branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: _site
+          publish_branch: page
+          force_orphan: true
+          commit_message: "deploy(page): build from ${{ github.sha }}"
