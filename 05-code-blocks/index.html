@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-base-path="/cobalt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>05. 高阶代码块与语法高亮 · Cobalt.rs Benchmark</title>
+    
+    <meta name="description" content="实测 Cobalt 0.20.4 + Syntect 5.2.0 (InspiredGitHub) 静态语法高亮、_syntaxes 自定义 TypeScript 语法包、行高亮、Diff 与四语言代码组。" />
+    
+    <link rel="stylesheet" href="/cobalt/assets/vendor/katex.min.css" />
+    <link rel="stylesheet" href="/cobalt/assets/css/style.css" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('cobalt-benchmark-theme');
+          var attr = document.documentElement.getAttribute('data-theme');
+          if (attr === 'dark' || saved === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/cobalt/">
+        <span>Cobalt.rs Benchmark</span>
+        <span class="version-pill">v0.20.4 · Rust + Liquid</span>
+        <span class="engine-pill">pulldown-cmark + Syntect</span>
+      </a>
+      <div class="topbar-actions">
+        <div class="search-wrap" id="cobalt-search-wrap">
+          <input
+            type="search"
+            id="cobalt-search-input"
+            class="search-input"
+            placeholder="站内检索 (中文 / 代码符号 · /)"
+            autocomplete="off"
+            aria-label="全文检索"
+          />
+          <div class="search-dropdown" id="cobalt-search-results" hidden></div>
+        </div>
+        <a href="https://page.2401.xyz/" target="_top">对比总站</a>
+        <a href="https://github.com/page2401/cobalt" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" id="cobalt-theme-toggle" type="button">切换深浅色</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar" aria-label="基准测试章节导航">
+        <div class="nav-group-label">基准章节 (_data/nav.yml)</div>
+        <ul class="nav-list">
+          
+          <li>
+            <a class="nav-link" href="/cobalt/">
+              00. 概览与版本档案
+            </a>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link" href="/cobalt/01-annotations/">
+              01. 专属标注与元数据
+            </a>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link" href="/cobalt/02-diagrams/">
+              02. 流程图与时序图
+            </a>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link" href="/cobalt/03-math/">
+              03. 数学公式排版
+            </a>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link" href="/cobalt/04-directory/">
+              04. 目录结构与路由取舍
+            </a>
+            
+            <div class="nav-subgroup">
+              
+              <div class="nav-subgroup-label">嵌套子目录 (nested)</div>
+              
+              <ul class="nav-sublist">
+                
+                <li>
+                  <a class="nav-link" href="/cobalt/04-directory/nested/01-order-and-url/">
+                    嵌套子页 A：排序前缀与 URL 纯净度权衡
+                  </a>
+                </li>
+                
+                <li>
+                  <a class="nav-link" href="/cobalt/04-directory/nested/02-sidebar-sync/">
+                    嵌套子页 B：多级子目录与侧边栏同步机制
+                  </a>
+                </li>
+                
+              </ul>
+            </div>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link active" href="/cobalt/05-code-blocks/">
+              05. 高阶代码块与语法高亮
+            </a>
+            
+          </li>
+          
+        </ul>
+      </aside>
+
+      <main class="main-content" id="cobalt-prose">
+        
+        <div class="meta-banner">
+          <span>Layout: <strong>_layouts/default.liquid</strong></span>
+          <span>·</span>
+          <span>Pipeline: <strong>templated: false → pulldown-cmark 0.12.2 + Syntect 5.2.0</strong></span>
+        </div>
+        <h1>05. 高阶代码块与语法高亮</h1>
+<p>技术文档中超过 40% 的篇幅由代码块构成，但标准 CommonMark / GitHub Flavored Markdown <strong>仅定义了围栏语言标识（<code>```ts</code>）</strong>，并未定义文件名标题栏、指定行高亮、带语法着色的行级 Diff 以及多语言 Tab 代码组。本章节实测 <strong><code>Cobalt v0.20.4</code> 内置 <code>syntect@5.2.0</code>（<code>InspiredGitHub</code> 主题）</strong> 的构建期静态高亮能力与扩展边界。</p>
+<h2>1. 代码块文件名标题栏与 <code>_syntaxes/</code> TypeScript 扩展</h2>
+<p>实测发现 Cobalt 与 Zola 的另一处显著差异：<strong>Zola <code>0.22+</code> 已切换至内置 200+ 种 TextMate 语法的 Giallo 引擎</strong>，而 <strong>Cobalt <code>0.20.4</code> 仍绑定 <code>syntect@5.2.0</code> 默认 Sublime Text 3 基础语法集（内置 <code>js</code>、<code>rs</code>、<code>json</code>、<code>diff</code>、<code>bash</code>、<code>yaml</code>，但默认不含 <code>ts</code>！）</strong>。为此，Cobalt 原生提供了 <code>_syntaxes/*.sublime-syntax</code> 自动加载机制——放入 <code>_syntaxes/TypeScript.sublime-syntax</code> 后，下方 <code>resolveRoute</code> / <code>formatDocRoute</code> 代码块即可在 Rust 编译期直接输出零运行时内联着色：</p>
+<div class="code-frame">
+<div class="code-frame-header"><span>scripts/resolve-route.ts</span><span>Syntect 5.2 · InspiredGitHub</span></div>
+<pre style="background-color:#ffffff;">
+<code><span style="font-weight:bold;color:#a71d5d;">export interface RouteContext</span><span style="color:#323232;"> {
+</span><span style="color:#323232;">  basePath: </span><span style="font-weight:bold;color:#a71d5d;">string
+</span><span style="color:#323232;">  slug: </span><span style="font-weight:bold;color:#a71d5d;">string
+</span><span style="color:#323232;">  cleanUrls: </span><span style="font-weight:bold;color:#a71d5d;">boolean
+</span><span style="color:#323232;">}
+</span><span style="color:#323232;">
+</span><span style="font-weight:bold;color:#a71d5d;">export function </span><span style="font-weight:bold;color:#795da3;">resolveRoute</span><span style="color:#323232;">(ctx: </span><span style="font-weight:bold;color:#a71d5d;">RouteContext</span><span style="color:#323232;">): </span><span style="font-weight:bold;color:#a71d5d;">string</span><span style="color:#323232;"> {
+</span><span style="color:#323232;">  </span><span style="font-weight:bold;color:#a71d5d;">return </span><span style="font-weight:bold;color:#795da3;">formatDocRoute</span><span style="color:#323232;">(ctx)
+</span><span style="color:#323232;">}
+</span><span style="color:#323232;">
+</span><span style="font-weight:bold;color:#a71d5d;">export function </span><span style="font-weight:bold;color:#795da3;">formatDocRoute</span><span style="color:#323232;">(ctx: </span><span style="font-weight:bold;color:#a71d5d;">RouteContext</span><span style="color:#323232;">): </span><span style="font-weight:bold;color:#a71d5d;">string</span><span style="color:#323232;"> {
+</span><span style="color:#323232;">  </span><span style="font-weight:bold;color:#a71d5d;">const</span><span style="color:#323232;"> prefix = ctx.basePath.</span><span style="font-weight:bold;color:#795da3;">endsWith</span><span style="color:#323232;">(</span><span style="color:#183691;">&#39;/&#39;</span><span style="color:#323232;">) ? ctx.basePath : </span><span style="color:#183691;">`${ctx.basePath}/`
+</span><span style="color:#323232;">  </span><span style="font-weight:bold;color:#a71d5d;">const</span><span style="color:#323232;"> normalized = ctx.slug.</span><span style="font-weight:bold;color:#795da3;">replace</span><span style="color:#323232;">(</span><span style="color:#183691;">/^\/+|\/+$/g</span><span style="color:#323232;">, </span><span style="color:#183691;">&#39;&#39;</span><span style="color:#323232;">)
+</span><span style="color:#323232;">  </span><span style="font-weight:bold;color:#a71d5d;">if</span><span style="color:#323232;"> (!normalized || normalized === </span><span style="color:#183691;">&#39;index&#39;</span><span style="color:#323232;">) </span><span style="font-weight:bold;color:#a71d5d;">return</span><span style="color:#323232;"> prefix
+</span><span style="color:#323232;">  </span><span style="font-weight:bold;color:#a71d5d;">return</span><span style="color:#323232;"> ctx.cleanUrls ? </span><span style="color:#183691;">`${prefix}${normalized}/`</span><span style="color:#323232;"> : </span><span style="color:#183691;">`${prefix}${normalized}.html`
+</span><span style="color:#323232;">}
+</span></code></pre>
+</div>
+<h2>2. 关键行聚焦与高亮（Line Highlighting · 第 3 行与第 7–9 行）</h2>
+<p><code>pulldown-cmark</code> + <code>syntect</code> 原生围栏不解析 <code>{3,7-9}</code> 行号修饰符；通过外包轻量语义容器 <code>&lt;div class="code-frame" data-hl-lines="3,7-9"&gt;</code>，可在完整保留 Syntect 构建期 JSON 词法着色的同时精准高亮 <code>strictZeroCdn</code>、<code>katex</code>、<code>mermaid</code> 与 <code>.nojekyll</code> 关键配置行：</p>
+<div class="code-frame" data-hl-lines="3,7-9">
+<div class="code-frame-header"><span>bench.config.json</span><span>Focus Lines: 3, 7-9</span></div>
+<pre style="background-color:#ffffff;">
+<code><span style="color:#323232;">{
+</span><span style="color:#323232;">  </span><span style="font-weight:bold;color:#183691;">&quot;id&quot;</span><span style="color:#323232;">: &quot;cobalt-benchmark&quot;,
+</span><span style="color:#323232;">  </span><span style="font-weight:bold;color:#183691;">&quot;strictZeroCdn&quot;</span><span style="color:#323232;">: </span><span style="color:#0086b3;">true</span><span style="color:#323232;">,
+</span><span style="color:#323232;">  </span><span style="font-weight:bold;color:#183691;">&quot;deployMarker&quot;</span><span style="color:#323232;">: &quot;.nojekyll&quot;,
+</span><span style="color:#323232;">  </span><span style="font-weight:bold;color:#183691;">&quot;routeStyle&quot;</span><span style="color:#323232;">: &quot;clean&quot;,
+</span><span style="color:#323232;">  </span><span style="font-weight:bold;color:#183691;">&quot;markdown&quot;</span><span style="color:#323232;">: {
+</span><span style="color:#323232;">    </span><span style="font-weight:bold;color:#183691;">&quot;mathEngine&quot;</span><span style="color:#323232;">: &quot;katex&quot;,
+</span><span style="color:#323232;">    </span><span style="font-weight:bold;color:#183691;">&quot;diagramEngine&quot;</span><span style="color:#323232;">: &quot;mermaid&quot;,
+</span><span style="color:#323232;">    </span><span style="font-weight:bold;color:#183691;">&quot;lineHighlight&quot;</span><span style="color:#323232;">: </span><span style="color:#0086b3;">true</span><span style="color:#323232;">,
+</span><span style="color:#323232;">    </span><span style="font-weight:bold;color:#183691;">&quot;codeTransformers&quot;</span><span style="color:#323232;">: [&quot;diff&quot;, &quot;focus&quot;]
+</span><span style="color:#323232;">  }
+</span><span style="color:#323232;">}
+</span></code></pre>
+</div>
+<h2>3. 代码增删对比着色（Syntect <code>Diff</code> 词法分析器）</h2>
+<p>Syntect 默认内置 Sublime <code>Diff [diff, patch]</code> 语法规则，在 <code>InspiredGitHub</code> 主题下自动为 <code>-</code> 删除行注入浅红底色 <code>#ffecec</code>、为 <code>+</code> 新增行注入浅绿底色 <code>#eaffea</code>（深色模式下通过 CSS 选择器平滑映射为高对比暗色语义背景）：</p>
+<pre style="background-color:#ffffff;">
+<code><span style="color:#323232;"> export function mountSubsite(baseDir: string, subPath: string): string | null {
+</span><span style="background-color:#ffecec;color:#323232;">-  const cleanRel = decodeURIComponent(subPath).replace(/\.\./g, &#39;&#39;)
+</span><span style="background-color:#ffecec;color:#323232;">-  return `${baseDir}/${cleanRel}`
+</span><span style="background-color:#eaffea;font-weight:bold;color:#55a532;">+</span><span style="background-color:#eaffea;color:#323232;">  const resolvedBase = path.resolve(baseDir)
+</span><span style="background-color:#eaffea;font-weight:bold;color:#55a532;">+</span><span style="background-color:#eaffea;color:#323232;">  const target = path.resolve(resolvedBase, decodeURIComponent(subPath).replace(/^\/+/, &#39;&#39;))
+</span><span style="background-color:#eaffea;font-weight:bold;color:#55a532;">+</span><span style="background-color:#eaffea;color:#323232;">  return target.startsWith(`${resolvedBase}${path.sep}`) ? target : null
+</span><span style="color:#323232;"> }
+</span></code></pre>
+<h2>4. 多语言运行时命令组（4-Runtime Interactive Code Tabs）</h2>
+<p>针对 Node.js、Deno 2、Python 与 Ruby 四大工具链构建指令，结合语义化 <code>.code-tabs</code> 容器与 Syntect <code>bash</code> 静态词法高亮实现零闪烁横向切换：</p>
+<div class="code-tabs">
+<div class="code-tabs-nav" role="tablist">
+  <button class="code-tab-btn active" type="button">Node.js (package.json)</button>
+  <button class="code-tab-btn" type="button">Deno 2 (deno.json)</button>
+  <button class="code-tab-btn" type="button">Python (requirements.txt)</button>
+  <button class="code-tab-btn" type="button">Ruby (Gemfile)</button>
+</div>
+<div class="code-tab-panel active">
+<pre style="background-color:#ffffff;">
+<code><span style="color:#323232;">npm ci </span><span style="font-weight:bold;color:#a71d5d;">&amp;&amp; </span><span style="color:#323232;">npm run build
+</span></code></pre>
+</div>
+<div class="code-tab-panel">
+<pre style="background-color:#ffffff;">
+<code><span style="color:#323232;">deno task build
+</span></code></pre>
+</div>
+<div class="code-tab-panel">
+<pre style="background-color:#ffffff;">
+<code><span style="color:#323232;">pip install -r requirements.txt </span><span style="font-weight:bold;color:#a71d5d;">&amp;&amp; </span><span style="color:#323232;">sphinx-build -b dirhtml . _build/dirhtml
+</span></code></pre>
+</div>
+<div class="code-tab-panel">
+<pre style="background-color:#ffffff;">
+<code><span style="color:#323232;">bundle install </span><span style="font-weight:bold;color:#a71d5d;">&amp;&amp; </span><span style="color:#323232;">bundle exec jekyll build
+</span></code></pre>
+</div>
+</div>
+<h2>5. 五大底层高亮引擎与 Rust 双雄能力对照小结</h2>
+<p>兼顾代码块与数学公式排版的现代静态文档工程中，不同高亮管线的构建期产物与扩展方式对比如下：</p>
+<table><thead><tr><th style="text-align: left">高亮引擎代表</th><th style="text-align: left">典型采用框架</th><th style="text-align: left">构建期零运行时 JS</th><th style="text-align: left">原生行号 / 行高亮</th><th style="text-align: left">TypeScript / Diff 与特色能力</th></tr></thead><tbody>
+<tr><td style="text-align: left"><strong>Syntect (<code>5.2.0</code>)</strong></td><td style="text-align: left"><strong>Cobalt <code>0.20.4</code></strong>、Shiroa (<code>zebraw</code>)</td><td style="text-align: left">✅ 编译期静态内联样式</td><td style="text-align: left">⚠️ 需外层容器或 <code>zebraw</code> 扩展</td><td style="text-align: left">✅ 内置 <code>diff</code> 红绿背景；Cobalt 可通过 <code>_syntaxes/</code> 挂载自定义 <code>.sublime-syntax</code> 补齐 <code>ts</code></td></tr>
+<tr><td style="text-align: left"><strong>Giallo (TextMate)</strong></td><td style="text-align: left"><strong>Zola <code>0.23.6</code></strong></td><td style="text-align: left">✅ 编译期静态渲染</td><td style="text-align: left">✅ 原生 <code>linenos</code> / <code>hl_lines=3 7-9</code></td><td style="text-align: left">✅ 内置全量 TextMate 语法包（含 TS），<code>mermaid</code> 围栏输出 <code>data-lang</code></td></tr>
+<tr><td style="text-align: left"><strong>Shiki / Twoslash</strong></td><td style="text-align: left">VitePress、Starlight、Fumadocs、<strong>Vocs</strong></td><td style="text-align: left">✅ 纯静态双主题变量</td><td style="text-align: left">✅ <code>{1,3-5}</code> / <code>[!code hl]</code></td><td style="text-align: left">✅ <code>// [!code ++]</code> 同时保留 TS 词法着色与增删背景</td></tr>
+<tr><td style="text-align: left"><strong>Pygments / Rouge</strong></td><td style="text-align: left">MkDocs Material、<strong>Zensical</strong>、Sphinx、Jekyll</td><td style="text-align: left">✅ Python/Ruby 编译直出</td><td style="text-align: left">✅ <code>hl_lines</code> / <code>mark_lines</code></td><td style="text-align: left">⚠️ 仅标准 <code>diff</code> 块红绿着色</td></tr>
+<tr><td style="text-align: left"><strong>Chroma / hljs</strong></td><td style="text-align: left">Hugo (Go Chroma)、mdBook / Antora (hljs)</td><td style="text-align: left">✅ (mdBook/Antora 为客户端 hljs)</td><td style="text-align: left">✅ Hugo <code>hl_lines</code> / Antora <code>&lt;1&gt;</code> 气泡</td><td style="text-align: left">✅ Hugo 原生极速内置 250+ 词法分析器</td></tr>
+</tbody></table>
+
+      </main>
+
+      <aside class="toc-aside" id="cobalt-toc-aside">
+        <div class="toc-title">本页目录</div>
+        <ul class="toc-list" id="cobalt-toc-list"></ul>
+      </aside>
+    </div>
+
+    <script src="/cobalt/assets/vendor/katex.min.js"></script>
+    <script src="/cobalt/assets/vendor/auto-render.min.js"></script>
+    <script src="/cobalt/assets/vendor/mermaid.min.js"></script>
+    <script src="/cobalt/assets/js/site.js"></script>
+  </body>
+</html>

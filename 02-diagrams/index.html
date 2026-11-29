@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-base-path="/cobalt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>02. 流程图与时序图 · Cobalt.rs Benchmark</title>
+    
+    <meta name="description" content="实测 Cobalt 0.20.4 下 engarde + Syntect 对 mermaid 围栏类名的剥离行为与本地 mermaid@12.3.0 零外链渲染。" />
+    
+    <link rel="stylesheet" href="/cobalt/assets/vendor/katex.min.css" />
+    <link rel="stylesheet" href="/cobalt/assets/css/style.css" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('cobalt-benchmark-theme');
+          var attr = document.documentElement.getAttribute('data-theme');
+          if (attr === 'dark' || saved === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/cobalt/">
+        <span>Cobalt.rs Benchmark</span>
+        <span class="version-pill">v0.20.4 · Rust + Liquid</span>
+        <span class="engine-pill">pulldown-cmark + Syntect</span>
+      </a>
+      <div class="topbar-actions">
+        <div class="search-wrap" id="cobalt-search-wrap">
+          <input
+            type="search"
+            id="cobalt-search-input"
+            class="search-input"
+            placeholder="站内检索 (中文 / 代码符号 · /)"
+            autocomplete="off"
+            aria-label="全文检索"
+          />
+          <div class="search-dropdown" id="cobalt-search-results" hidden></div>
+        </div>
+        <a href="https://page.2401.xyz/" target="_top">对比总站</a>
+        <a href="https://github.com/page2401/cobalt" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" id="cobalt-theme-toggle" type="button">切换深浅色</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar" aria-label="基准测试章节导航">
+        <div class="nav-group-label">基准章节 (_data/nav.yml)</div>
+        <ul class="nav-list">
+          
+          <li>
+            <a class="nav-link" href="/cobalt/">
+              00. 概览与版本档案
+            </a>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link" href="/cobalt/01-annotations/">
+              01. 专属标注与元数据
+            </a>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link active" href="/cobalt/02-diagrams/">
+              02. 流程图与时序图
+            </a>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link" href="/cobalt/03-math/">
+              03. 数学公式排版
+            </a>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link" href="/cobalt/04-directory/">
+              04. 目录结构与路由取舍
+            </a>
+            
+            <div class="nav-subgroup">
+              
+              <div class="nav-subgroup-label">嵌套子目录 (nested)</div>
+              
+              <ul class="nav-sublist">
+                
+                <li>
+                  <a class="nav-link" href="/cobalt/04-directory/nested/01-order-and-url/">
+                    嵌套子页 A：排序前缀与 URL 纯净度权衡
+                  </a>
+                </li>
+                
+                <li>
+                  <a class="nav-link" href="/cobalt/04-directory/nested/02-sidebar-sync/">
+                    嵌套子页 B：多级子目录与侧边栏同步机制
+                  </a>
+                </li>
+                
+              </ul>
+            </div>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link" href="/cobalt/05-code-blocks/">
+              05. 高阶代码块与语法高亮
+            </a>
+            
+          </li>
+          
+        </ul>
+      </aside>
+
+      <main class="main-content" id="cobalt-prose">
+        
+        <div class="meta-banner">
+          <span>Layout: <strong>_layouts/default.liquid</strong></span>
+          <span>·</span>
+          <span>Pipeline: <strong>templated: false → pulldown-cmark 0.12.2 + Syntect 5.2.0</strong></span>
+        </div>
+        <h1>02. 流程图与时序图（Cobalt <code>Syntect</code> 围栏行为 + 本地 Mermaid 12.3）</h1>
+<p>在 Cobalt <code>0.20.4</code> 中启用 <code>syntax_highlight.enabled: true</code> 后，实测发现一个与 Zola / Jekyll 截然不同的底层机制：Cobalt 的 <code>engarde</code> 高亮装饰器会拦截<strong>所有</strong>围栏代码块（包括 <code>```mermaid</code>），因 Syntect 未找到 <code>mermaid</code> 语法定义而回退为纯文本内联样式 <code>&lt;pre style="background-color:#ffffff;"&gt;&lt;code&gt;...&lt;/code&gt;&lt;/pre&gt;</code>，<strong>并一并抹除了标准 HTML 的 <code>class="language-mermaid"</code> 属性</strong>（对比 Zola 输出 <code>data-lang="mermaid"</code>、Jekyll 输出 <code>.language-mermaid</code>）。</p>
+<p>通过在 Frontmatter 声明 <code>templated: false</code> 并在本地 <code>assets/js/site.js</code> 对 <code>&lt;pre&gt;&lt;code&gt;</code> 文本首行执行 Mermaid 语法关键字嗅探（<code>flowchart</code> / <code>sequenceDiagram</code> / <code>stateDiagram-v2</code>），下方三组母版代码块得以<strong>零行改动</strong>原样渲染，并随深浅色主题切换实时重绘 SVG：</p>
+<h2>1. 复杂子图与架构流程图（<code>flowchart TD</code>）</h2>
+<p>测试中文节点标签、子图嵌套（<code>subgraph</code>）、虚线边与条件分支：</p>
+<pre style="background-color:#ffffff;">
+<code><span style="color:#323232;">flowchart TD
+</span><span style="color:#323232;">    subgraph MainRepo[&quot;主仓库 page2401.github.io&quot;]
+</span><span style="color:#323232;">        Master[&quot;母版 docs/*.md (Pure GFM)&quot;]
+</span><span style="color:#323232;">        SubPtr[&quot;Git Submodule 指针 (sites/*)&quot;]
+</span><span style="color:#323232;">        Workbench[&quot;对比工作台源码 (main)&quot;]
+</span><span style="color:#323232;">    end
+</span><span style="color:#323232;">
+</span><span style="color:#323232;">    subgraph SubRepo[&quot;各独立派生子仓库 (sites/&lt;id&gt;)&quot;]
+</span><span style="color:#323232;">        SrcBranch[&quot;main 分支: 框架配置 + 派生适配版 *.md&quot;]
+</span><span style="color:#323232;">        Actions{&quot;GitHub Actions 构建&quot;}
+</span><span style="color:#323232;">        PageBranch[&quot;page 孤儿分支: 纯静态产物 + .nojekyll&quot;]
+</span><span style="color:#323232;">        SrcBranch --&gt; Actions
+</span><span style="color:#323232;">        Actions --&gt;|&quot;自动构建发布&quot;| PageBranch
+</span><span style="color:#323232;">    end
+</span><span style="color:#323232;">
+</span><span style="color:#323232;">    Master -.-&gt;|&quot;按各框架方言派生&quot;| SrcBranch
+</span><span style="color:#323232;">    SubPtr -.-&gt;|&quot;跟踪 main 分支&quot;| SrcBranch
+</span><span style="color:#323232;">    Workbench --&gt;|&quot;对比母版与各派生版差异&quot;| Portal[&quot;https://page.2401.xyz/&quot;]
+</span><span style="color:#323232;">    PageBranch --&gt;|&quot;GitHub Organization Pages&quot;| SubSite[&quot;https://page.2401.xyz/&lt;id&gt;/&quot;]
+</span></code></pre>
+<h2>2. 编译管线交互时序图（<code>sequenceDiagram</code>）</h2>
+<p>测试多参与者生命线、<code>alt</code> 分支块及激活框（<code>activate</code>/<code>deactivate</code>）：</p>
+<pre style="background-color:#ffffff;">
+<code><span style="color:#323232;">sequenceDiagram
+</span><span style="color:#323232;">    autonumber
+</span><span style="color:#323232;">    actor Author as 文档作者
+</span><span style="color:#323232;">    participant Master as 主仓母版 docs/*.md
+</span><span style="color:#323232;">    participant SubGit as 子模块 main 分支
+</span><span style="color:#323232;">    participant CI as GitHub Actions (Node 22)
+</span><span style="color:#323232;">    participant Pages as GitHub Pages (page 分支)
+</span><span style="color:#323232;">
+</span><span style="color:#323232;">    Author-&gt;&gt;Master: 编写标准 GFM 基准母版
+</span><span style="color:#323232;">    Master-&gt;&gt;SubGit: 派生适配特定 SSG 版本语法
+</span><span style="color:#323232;">    SubGit-&gt;&gt;CI: 触发 deploy-page.yml 工作流
+</span><span style="color:#323232;">    activate CI
+</span><span style="color:#323232;">    alt 编译型 SSG (VitePress / VuePress / Starlight)
+</span><span style="color:#323232;">        CI-&gt;&gt;CI: 预编译静态 HTML + 公式 + 图表挂载点
+</span><span style="color:#323232;">    else 运行时引擎 (Docsify v4 / v5)
+</span><span style="color:#323232;">        CI-&gt;&gt;CI: 组装原始 *.md + _sidebar.md + 锁定版本 vendor
+</span><span style="color:#323232;">    end
+</span><span style="color:#323232;">    CI-&gt;&gt;Pages: force_orphan 推送至孤儿分支 page
+</span><span style="color:#323232;">    deactivate CI
+</span><span style="color:#323232;">    Pages--&gt;&gt;Author: 同源子路径 /&lt;id&gt;/ 即刻生效
+</span></code></pre>
+<h2>3. 子模块同步状态机（<code>stateDiagram-v2</code>）</h2>
+<p>测试状态机语法与状态迁移说明标签：</p>
+<pre style="background-color:#ffffff;">
+<code><span style="color:#323232;">stateDiagram-v2
+</span><span style="color:#323232;">    [*] --&gt; MasterEdited: 更新主仓母版 docs/*.md
+</span><span style="color:#323232;">    MasterEdited --&gt; SubmoduleDerived: 同步派生适配至各子模块 *.md
+</span><span style="color:#323232;">    SubmoduleDerived --&gt; SubmodulePushed: 子模块 commit &amp; push origin main
+</span><span style="color:#323232;">    SubmodulePushed --&gt; PageDeploying: 子仓库 Actions 自动更新 page 分支
+</span><span style="color:#323232;">    SubmodulePushed --&gt; MainRepoUpdated: 主仓库更新子模块指针并构建对比数据
+</span><span style="color:#323232;">    PageDeploying --&gt; LiveSynced: 线上渲染与母版源码差异视图全部就绪
+</span><span style="color:#323232;">    MainRepoUpdated --&gt; LiveSynced: 计算相对母版改动行数完成
+</span><span style="color:#323232;">    LiveSynced --&gt; [*]
+</span></code></pre>
+
+      </main>
+
+      <aside class="toc-aside" id="cobalt-toc-aside">
+        <div class="toc-title">本页目录</div>
+        <ul class="toc-list" id="cobalt-toc-list"></ul>
+      </aside>
+    </div>
+
+    <script src="/cobalt/assets/vendor/katex.min.js"></script>
+    <script src="/cobalt/assets/vendor/auto-render.min.js"></script>
+    <script src="/cobalt/assets/vendor/mermaid.min.js"></script>
+    <script src="/cobalt/assets/js/site.js"></script>
+  </body>
+</html>

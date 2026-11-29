@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-base-path="/cobalt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>04. 目录结构与路由取舍 · Cobalt.rs Benchmark</title>
+    
+    <meta name="description" content="实测 Cobalt 0.20.4 的根目录平铺模型、pages.default.permalink Clean URLs 模板与 Zola content/_index.md 对比。" />
+    
+    <link rel="stylesheet" href="/cobalt/assets/vendor/katex.min.css" />
+    <link rel="stylesheet" href="/cobalt/assets/css/style.css" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('cobalt-benchmark-theme');
+          var attr = document.documentElement.getAttribute('data-theme');
+          if (attr === 'dark' || saved === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/cobalt/">
+        <span>Cobalt.rs Benchmark</span>
+        <span class="version-pill">v0.20.4 · Rust + Liquid</span>
+        <span class="engine-pill">pulldown-cmark + Syntect</span>
+      </a>
+      <div class="topbar-actions">
+        <div class="search-wrap" id="cobalt-search-wrap">
+          <input
+            type="search"
+            id="cobalt-search-input"
+            class="search-input"
+            placeholder="站内检索 (中文 / 代码符号 · /)"
+            autocomplete="off"
+            aria-label="全文检索"
+          />
+          <div class="search-dropdown" id="cobalt-search-results" hidden></div>
+        </div>
+        <a href="https://page.2401.xyz/" target="_top">对比总站</a>
+        <a href="https://github.com/page2401/cobalt" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" id="cobalt-theme-toggle" type="button">切换深浅色</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar" aria-label="基准测试章节导航">
+        <div class="nav-group-label">基准章节 (_data/nav.yml)</div>
+        <ul class="nav-list">
+          
+          <li>
+            <a class="nav-link" href="/cobalt/">
+              00. 概览与版本档案
+            </a>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link" href="/cobalt/01-annotations/">
+              01. 专属标注与元数据
+            </a>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link" href="/cobalt/02-diagrams/">
+              02. 流程图与时序图
+            </a>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link" href="/cobalt/03-math/">
+              03. 数学公式排版
+            </a>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link active" href="/cobalt/04-directory/">
+              04. 目录结构与路由取舍
+            </a>
+            
+            <div class="nav-subgroup">
+              
+              <div class="nav-subgroup-label">嵌套子目录 (nested)</div>
+              
+              <ul class="nav-sublist">
+                
+                <li>
+                  <a class="nav-link" href="/cobalt/04-directory/nested/01-order-and-url/">
+                    嵌套子页 A：排序前缀与 URL 纯净度权衡
+                  </a>
+                </li>
+                
+                <li>
+                  <a class="nav-link" href="/cobalt/04-directory/nested/02-sidebar-sync/">
+                    嵌套子页 B：多级子目录与侧边栏同步机制
+                  </a>
+                </li>
+                
+              </ul>
+            </div>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link" href="/cobalt/05-code-blocks/">
+              05. 高阶代码块与语法高亮
+            </a>
+            
+          </li>
+          
+        </ul>
+      </aside>
+
+      <main class="main-content" id="cobalt-prose">
+        
+        <div class="meta-banner">
+          <span>Layout: <strong>_layouts/default.liquid</strong></span>
+          <span>·</span>
+          <span>Pipeline: <strong>templated: false → pulldown-cmark 0.12.2 + Syntect 5.2.0</strong></span>
+        </div>
+        <h1>04. 目录结构与路由取舍（Cobalt <code>permalink</code> Clean URLs vs Zola <code>_index.md</code>）</h1>
+<p>本章节在 <code>04-directory/</code> 下建立了一个标准的多级嵌套子目录 <code>nested/</code>，用于直观对比同为 Rust 单体二进制的 <strong>Cobalt <code>0.20.4</code></strong> 与 <strong>Zola <code>0.23.6</code></strong>、以及鼻祖 <strong>Jekyll <code>4.4.1</code></strong> 在目录契约上的取舍：</p>
+<ol>
+<li><strong>根目录平铺 + <code>ignore</code> 黑名单（继承自 Jekyll）</strong>：
+<ul>
+<li><strong>Zola</strong> 强制将所有文档迁入 <code>content/</code> 子目录，并在每个中间层级强制放置 <code>_index.md</code>（Branch Section）；</li>
+<li><strong>Cobalt</strong> 默认以项目根目录 <code>.</code> 作为源目录（自动忽略 <code>.*</code>、<code>_*</code>、<code>_layouts</code>、<code>_includes</code>、<code>_data</code>、<code>_syntaxes</code>、<code>_site</code>），仅需在 <code>_cobalt.yml</code> 的 <code>ignore</code> 列表显式排除工程文件 <code>README.md</code>、<code>ssg-lock.json</code> 与 <code>scripts/**</code>，文档目录树即可与主仓母版保持 1:1 同构，无需改写为 <code>_index.md</code>。</li>
+</ul>
+</li>
+<li><strong>干净目录路由（Clean URLs）双刃剑</strong>：
+<ul>
+<li>Cobalt 默认 <code>permalink</code> 模板为 <code>/{{parent}}/{{name}}{{ext}}</code>（即输出 <code>01-annotations.html</code>）；</li>
+<li>要让 <code>01-annotations.md</code> 输出 <code>_site/01-annotations/index.html</code>、<code>04-directory/nested/01-order-and-url.md</code> 输出 <code>_site/04-directory/nested/01-order-and-url/index.html</code>，需在 <code>_cobalt.yml</code> 配置 <code>pages.default.permalink: "/{{parent}}/{{name}}/index.html"</code>，同时为目录入口文件 <code>index.md</code> 与 <code>04-directory/index.md</code> 显式声明 <code>permalink</code> 以避免生成冗余的 <code>/index/index.html</code>！</li>
+</ul>
+</li>
+<li><strong>侧边栏维护模型</strong>：Cobalt <code>PageCollection</code> 不向模板暴露树状目录自动索引（<code>collections</code> 仅含 <code>posts</code>），因此最地道的工程实践是在 <code>_data/nav.yml</code> 集中维护多级章节树，由 <code>_layouts/default.liquid</code> 统一渲染。</li>
+</ol>
+<h2>嵌套子文档入口</h2>
+<ul>
+<li><a href="./nested/01-order-and-url/">进入子文档 A：排序前缀与 URL 纯净度权衡</a></li>
+<li><a href="./nested/02-sidebar-sync/">进入子文档 B：多级子目录与侧边栏同步机制</a></li>
+</ul>
+
+      </main>
+
+      <aside class="toc-aside" id="cobalt-toc-aside">
+        <div class="toc-title">本页目录</div>
+        <ul class="toc-list" id="cobalt-toc-list"></ul>
+      </aside>
+    </div>
+
+    <script src="/cobalt/assets/vendor/katex.min.js"></script>
+    <script src="/cobalt/assets/vendor/auto-render.min.js"></script>
+    <script src="/cobalt/assets/vendor/mermaid.min.js"></script>
+    <script src="/cobalt/assets/js/site.js"></script>
+  </body>
+</html>

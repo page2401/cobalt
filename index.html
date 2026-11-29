@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-base-path="/cobalt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cobalt.rs Benchmark</title>
+    
+    <meta name="description" content="Rust 静态网站生成器先驱 Cobalt v0.20.4 (liquid-rust + pulldown-cmark + Syntect) 派生适配总览与 Zola / Jekyll 横向对比。" />
+    
+    <link rel="stylesheet" href="/cobalt/assets/vendor/katex.min.css" />
+    <link rel="stylesheet" href="/cobalt/assets/css/style.css" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('cobalt-benchmark-theme');
+          var attr = document.documentElement.getAttribute('data-theme');
+          if (attr === 'dark' || saved === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/cobalt/">
+        <span>Cobalt.rs Benchmark</span>
+        <span class="version-pill">v0.20.4 · Rust + Liquid</span>
+        <span class="engine-pill">pulldown-cmark + Syntect</span>
+      </a>
+      <div class="topbar-actions">
+        <div class="search-wrap" id="cobalt-search-wrap">
+          <input
+            type="search"
+            id="cobalt-search-input"
+            class="search-input"
+            placeholder="站内检索 (中文 / 代码符号 · /)"
+            autocomplete="off"
+            aria-label="全文检索"
+          />
+          <div class="search-dropdown" id="cobalt-search-results" hidden></div>
+        </div>
+        <a href="https://page.2401.xyz/" target="_top">对比总站</a>
+        <a href="https://github.com/page2401/cobalt" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" id="cobalt-theme-toggle" type="button">切换深浅色</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar" aria-label="基准测试章节导航">
+        <div class="nav-group-label">基准章节 (_data/nav.yml)</div>
+        <ul class="nav-list">
+          
+          <li>
+            <a class="nav-link active" href="/cobalt/">
+              00. 概览与版本档案
+            </a>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link" href="/cobalt/01-annotations/">
+              01. 专属标注与元数据
+            </a>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link" href="/cobalt/02-diagrams/">
+              02. 流程图与时序图
+            </a>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link" href="/cobalt/03-math/">
+              03. 数学公式排版
+            </a>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link" href="/cobalt/04-directory/">
+              04. 目录结构与路由取舍
+            </a>
+            
+            <div class="nav-subgroup">
+              
+              <div class="nav-subgroup-label">嵌套子目录 (nested)</div>
+              
+              <ul class="nav-sublist">
+                
+                <li>
+                  <a class="nav-link" href="/cobalt/04-directory/nested/01-order-and-url/">
+                    嵌套子页 A：排序前缀与 URL 纯净度权衡
+                  </a>
+                </li>
+                
+                <li>
+                  <a class="nav-link" href="/cobalt/04-directory/nested/02-sidebar-sync/">
+                    嵌套子页 B：多级子目录与侧边栏同步机制
+                  </a>
+                </li>
+                
+              </ul>
+            </div>
+            
+          </li>
+          
+          <li>
+            <a class="nav-link" href="/cobalt/05-code-blocks/">
+              05. 高阶代码块与语法高亮
+            </a>
+            
+          </li>
+          
+        </ul>
+      </aside>
+
+      <main class="main-content" id="cobalt-prose">
+        
+        <div class="meta-banner">
+          <span>Layout: <strong>_layouts/default.liquid</strong></span>
+          <span>·</span>
+          <span>Pipeline: <strong>liquid-rust 0.26.9 → pulldown-cmark 0.12.2 + Syntect 5.2.0</strong></span>
+        </div>
+        <h1>Cobalt.rs v0.20 基准实测子站（Rust + Liquid 单体二进制先驱）</h1>
+<p>本子站（<code>page2401/cobalt</code>）由主仓库 <code>page2401.github.io/docs/</code> 的<strong>标准 GitHub Flavored Markdown（GFM）母版</strong>派生适配而来，用于实测 Rust 生态最早诞生的 Jekyll 风格单体二进制静态网站生成器 <strong><code>Cobalt v0.20.4</code></strong>（内置 <strong><code>liquid-rust 0.26.9</code></strong>、<strong><code>pulldown-cmark 0.12.2</code></strong> 与 <strong><code>syntect 5.2.0</code></strong>）的构建性能、严格模板契约与方言边界。</p>
+<h2>锁定版本与技术栈档案（<code>ssg-lock.json</code>）</h2>
+<table><thead><tr><th style="text-align: left">模块 / 组件</th><th style="text-align: left">锁定版本</th><th style="text-align: left">角色与实测说明</th></tr></thead><tbody>
+<tr><td style="text-align: left"><code>cobalt</code></td><td style="text-align: left"><code>0.20.4</code></td><td style="text-align: left">Rust 单体二进制 SSG（<code>cobalt-org/cobalt.rs</code>，始于 2014 年，配置收敛于 <code>_cobalt.yml</code>）</td></tr>
+<tr><td style="text-align: left"><code>pulldown-cmark</code></td><td style="text-align: left"><code>0.12.2</code></td><td style="text-align: left">CommonMark + 表格/脚注解析器（注：Cobalt 0.20.4 尚未挂载 <code>ENABLE_GFM</code> 警报与 <code>ENABLE_MATH</code> 选项）</td></tr>
+<tr><td style="text-align: left"><code>liquid</code> (<code>liquid-rust</code>)</td><td style="text-align: left"><code>0.26.9</code></td><td style="text-align: left">纯 Rust 实现的 <strong>Shopify 标准严格 Liquid 引擎</strong>（默认在 Markdown 解析前预求值全文！）</td></tr>
+<tr><td style="text-align: left"><code>syntect</code></td><td style="text-align: left"><code>5.2.0</code></td><td style="text-align: left">Sublime Text 词法高亮引擎（启用 <code>InspiredGitHub</code> 主题 + <code>_syntaxes/</code> 扩展 TypeScript 语法）</td></tr>
+<tr><td style="text-align: left"><code>katex</code></td><td style="text-align: left"><code>0.19.1</code></td><td style="text-align: left">本地静态托管于 <code>assets/vendor/</code>（含 20 个 <code>.woff2</code> 字体文件，严格 <code>strictZeroCdn: true</code>）</td></tr>
+<tr><td style="text-align: left"><code>mermaid</code></td><td style="text-align: left"><code>12.3.0</code></td><td style="text-align: left">本地托管于 <code>assets/vendor/mermaid.min.js</code>，嗅探被 Syntect 剥离类名的图表代码块并随深浅色重绘</td></tr>
+</tbody></table>
+<h2>同源双雄与跨语言鼻祖三方实测对照：<code>Cobalt</code> ↔ <code>Zola</code> ↔ <code>Jekyll</code></h2>
+<p>同样定位于“零 Node.js 依赖、单体编译期直出”，<strong>Cobalt（Rust + Liquid）</strong> 与 <strong>Zola（Rust + Tera）</strong>、<strong>Jekyll（Ruby + Liquid）</strong> 在真实工程派生中展现出极具代表性的架构分野：</p>
+<table><thead><tr><th style="text-align: left">对比维度</th><th style="text-align: left"><strong>Cobalt <code>0.20.4</code> (Rust + Liquid)</strong></th><th style="text-align: left"><strong>Zola <code>0.23.6</code> (Rust + Tera v2)</strong></th><th style="text-align: left"><strong>Jekyll <code>4.4.1</code> (Ruby + Liquid)</strong></th></tr></thead><tbody>
+<tr><td style="text-align: left"><strong>核心配置与头信息</strong></td><td style="text-align: left"><code>_cobalt.yml</code> + <code>---</code> YAML（<code>serde</code> <code>deny_unknown_fields</code> 强校验，扩展字段须入 <code>data:</code>）</td><td style="text-align: left"><code>config.toml</code> + <code>+++</code> TOML（强校验，扩展字段须入 <code>[extra]</code>）</td><td style="text-align: left"><code>_config.yml</code> + <code>---</code> YAML（宽松自由键值，无 Schema 报错）</td></tr>
+<tr><td style="text-align: left"><strong>正文模板预求值陷阱</strong></td><td style="text-align: left">默认对所有 <code>.md</code> 先跑 <code>liquid-rust</code>！遇花括号须包 <code>{% raw %}...{% endraw %}</code> 或设 <strong><code>templated: false</code></strong>（注：<code>is_liquid</code> 非法）</td><td style="text-align: left">默认先跑 Tera v2！展示模板标签须包 <code>{% raw %}</code></td><td style="text-align: left">默认先跑 Ruby Liquid，遇 <code>{{ }}</code> 同样须包 <code>raw</code> 块</td></tr>
+<tr><td style="text-align: left"><strong>组件 / 提示块调用语法</strong></td><td style="text-align: left">Shopify 标准冒号传参：<code>{% include "callout.liquid" type: "warning", title: "..." %}</code></td><td style="text-align: left">Tera v2 卫生组件：<code>{% &lt;callout type="warning"&gt; %}...{% &lt;/callout&gt; %}</code></td><td style="text-align: left">Jekyll 等号传参：<code>{% include callout.html type="warning" %}</code> + Kramdown <code>{: .callout}</code></td></tr>
+<tr><td style="text-align: left"><strong>GFM <code>&gt; [!NOTE]</code> 直通</strong></td><td style="text-align: left">❌ 未开启 <code>pulldown-cmark</code> <code>ENABLE_GFM</code>，退化为普通 <code>&lt;blockquote&gt;</code></td><td style="text-align: left">✅ <code>config.toml</code> 开启 <code>github_alerts = true</code> 原生直出</td><td style="text-align: left">❌ <code>kramdown-parser-gfm</code> 早于 2023 规范，退化为普通引用</td></tr>
+<tr><td style="text-align: left"><strong>代码高亮与 Mermaid 围栏</strong></td><td style="text-align: left"><code>Syntect 5.2</code>（需 <code>_syntaxes/</code> 补齐 <code>ts</code>，且会吞掉 <code>language-mermaid</code> 类名）</td><td style="text-align: left"><code>Giallo</code>（内置全量 TextMate 语法，输出 <code>data-lang="mermaid"</code>）</td><td style="text-align: left"><code>Rouge 4.7</code>（输出 <code>.highlighter-rouge</code> 与 <code>.language-mermaid</code>）</td></tr>
+<tr><td style="text-align: left"><strong>集合暴露与静态检索</strong></td><td style="text-align: left"><code>collections</code> 仅暴露 <code>posts</code>（不含 <code>pages</code>），由 <code>_data/search.yml</code> + <code>search_index.liquid</code> 生成索引</td><td style="text-align: left">可选内置 <code>elasticlunr-rs</code> 或外接 Pagefind</td><td style="text-align: left">需通过 Liquid 遍历 <code>site.pages</code> 生成 JSON</td></tr>
+</tbody></table>
+<h2>六大基准章节导航入口</h2>
+<table><thead><tr><th style="text-align: left">章节路径</th><th style="text-align: left">测试维度</th><th style="text-align: left"><code>Cobalt 0.20.4</code> 关键实测发现</th></tr></thead><tbody>
+<tr><td style="text-align: left"><a href="./01-annotations/"><code>01-annotations.md</code></a></td><td style="text-align: left">专属标注与元数据</td><td style="text-align: left"><code>templated</code> vs <code>is_liquid</code> 严格 Serde 校验、Shopify 冒号语法 <code>include "callout.liquid"</code>、<code>raw</code> 逃逸与 GFM Alerts 退化</td></tr>
+<tr><td style="text-align: left"><a href="./02-diagrams/"><code>02-diagrams.md</code></a></td><td style="text-align: left">流程图与时序图</td><td style="text-align: left"><code>templated: false</code> 纯净直通；揭秘 <code>engarde</code> + <code>Syntect</code> 剥离 <code>language-mermaid</code> 类名与语法头嗅探方案</td></tr>
+<tr><td style="text-align: left"><a href="./03-math/"><code>03-math.md</code></a></td><td style="text-align: left">数学公式排版</td><td style="text-align: left"><code>templated: false</code> 保护 LaTeX 花括号 + 双反斜杠绕过 <code>pulldown-cmark</code> 转义吞噬 + 本地 KaTeX WOFF2</td></tr>
+<tr><td style="text-align: left"><a href="./04-directory/"><code>04-directory/</code></a></td><td style="text-align: left">目录结构与路由取舍</td><td style="text-align: left"><code>pages.default.permalink: "/{{parent}}/{{name}}/index.html"</code> 实现嵌套目录 Clean URLs</td></tr>
+<tr><td style="text-align: left"><a href="./05-code-blocks/"><code>05-code-blocks.md</code></a></td><td style="text-align: left">高阶代码块与语法高亮</td><td style="text-align: left"><code>InspiredGitHub</code> 静态着色、<code>_syntaxes/TypeScript.sublime-syntax</code> 扩展、行高亮、Diff 与四语言代码切换组</td></tr>
+</tbody></table>
+
+      </main>
+
+      <aside class="toc-aside" id="cobalt-toc-aside">
+        <div class="toc-title">本页目录</div>
+        <ul class="toc-list" id="cobalt-toc-list"></ul>
+      </aside>
+    </div>
+
+    <script src="/cobalt/assets/vendor/katex.min.js"></script>
+    <script src="/cobalt/assets/vendor/auto-render.min.js"></script>
+    <script src="/cobalt/assets/vendor/mermaid.min.js"></script>
+    <script src="/cobalt/assets/js/site.js"></script>
+  </body>
+</html>
